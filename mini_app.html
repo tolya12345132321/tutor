@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BestTutor • Мини-приложение</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Roboto+Mono&amp;display=swap');
+        
+        :root {
+            --tg-theme-bg-color: #ffffff;
+            --tg-theme-text-color: #000000;
+            --tg-theme-button-color: #2481cc;
+            --tg-theme-button-text-color: #ffffff;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 0 1px #e5e7eb;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2481cc, #1a6bb8);
+            color: white;
+            padding: 20px 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            margin: 4px 0 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .nav {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 70px;
+            z-index: 90;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 14px 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            color: #6b7280;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-btn.active {
+            color: #2481cc;
+            border-bottom: 3px solid #2481cc;
+        }
+        
+        .content {
+            padding: 16px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .welcome-card {
+            background: linear-gradient(135deg, #f0f7ff, #e0f0ff);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .welcome-card h2 {
+            margin: 0 0 8px;
+            color: #1e40af;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2481cc;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        
+        .subject-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .subject-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .subject-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+        
+        .math { background: #dbeafe; color: #1e40af; }
+        .english { background: #dcfce7; color: #166534; }
+        .physics { background: #fef3c7; color: #854d0e; }
+        .programming { background: #f3e8ff; color: #6b21a8; }
+        
+        .subject-info h3 {
+            margin: 0 0 4px;
+            font-size: 18px;
+        }
+        
+        .subject-info p {
+            margin: 0;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .btn {
+            background: #2481cc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .quiz-container {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .question {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            border-color: #2481cc;
+            background: #f0f7ff;
+        }
+        
+        .option.selected {
+            border-color: #2481cc;
+            background: #e0f0ff;
+        }
+        
+        .option.correct {
+            border-color: #16a34a;
+            background: #dcfce7;
+        }
+        
+        .option.wrong {
+            border-color: #dc2626;
+            background: #fee2e2;
+        }
+        
+        .result {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .result-score {
+            font-size: 48px;
+            font-weight: 800;
+            color: #2481cc;
+        }
+        
+        .profile-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .avatar {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #2481cc, #1a6bb8);
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        
+        .lesson-content {
+            line-height: 1.7;
+        }
+        
+        .lesson-content h4 {
+            color: #1e40af;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>BestTutor</h1>
+            <p>Твой персональный репетитор</p>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('home')">🏠 Главная</button>
+            <button class="nav-btn" onclick="showSection('subjects')">📚 Предметы</button>
+            <button class="nav-btn" onclick="showSection('quiz')">📝 Тесты</button>
+            <button class="nav-btn" onclick="showSection('profile')">👤 Профиль</button>
+        </div>
+        
+        <div class="content">
+            
+            <!-- HOME SECTION -->
+            <div id="home" class="section active">
+                <div class="welcome-card">
+                    <h2>Добро пожаловать! 👋</h2>
+                    <p>Готов учиться? Выбери предмет или начни тест.</p>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number">47</div>
+                        <div class="stat-label">Уроков пройдено</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">Дней подряд</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">89%</div>
+                        <div class="stat-label">Точность</div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="startQuickLesson()">🚀 Начать быстрый урок</button>
+                <button class="btn btn-secondary" onclick="showSection('quiz')" style="margin-top: 10px;">Пройти тест</button>
+            </div>
+            
+            <!-- SUBJECTS SECTION -->
+            <div id="subjects" class="section">
+                <h2 style="margin-top:0; margin-bottom:16px;">Выбери предмет</h2>
+                
+                <div class="subject-card" onclick="openSubject('math')">
+                    <div class="subject-icon math">📐</div>
+                    <div class="subject-info">
+                        <h3>Математика</h3>
+                        <p>Алгебра, геометрия, задачи</p>
+                    </div>
+                </div>
+                
+                <div class="subject-card" onclick="openSubject('english')">
+                    <div class="subject-icon english">🇬🇧</div>
+                    <div class="subject-info">
+                        <h3>Английский язык</h3>
+                        <p>Грамматика, разговорный, словарь</p>
+                    </div>
+                </div>
+                
+                <div class="subject-card" onclick="openSubject('physics')">
+                    <div class="subject-icon physics">⚛️</div>
+                    <div class="subject-info">
+                        <h3>Физика</h3>
+                        <p>Механика, электричество, оптика</p>
+                    </div>
+                </div>
+                
+                <div class="subject-card" onclick="openSubject('programming')">
+                    <div class="subject-icon programming">💻</div>
+                    <div class="subject-info">
+                        <h3>Программирование</h3>
+                        <p>Python, JavaScript, основы</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- QUIZ SECTION -->
+            <div id="quiz" class="section">
+                <h2 style="margin-top:0;">Интерактивный тест</h2>
+                <div id="quiz-start">
+                    <p>Проверь свои знания! Выбери тему:</p>
+                    <button class="btn" onclick="startQuiz('math')">Математика (10 вопросов)</button>
+                    <button class="btn btn-secondary" onclick="startQuiz('english')" style="margin-top:8px;">Английский (8 вопросов)</button>
+                </div>
+                
+                <div id="quiz-game" style="display:none;">
+                    <div class="quiz-container">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                            <span id="question-number">Вопрос 1/10</span>
+                            <span id="quiz-score">0/0</span>
+                        </div>
+                        <div id="question-text" class="question"></div>
+                        <div id="options-container"></div>
+                        
+                        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Следующий вопрос →</button>
+                    </div>
+                </div>
+                
+                <div id="quiz-result" style="display:none;">
+                    <div class="result">
+                        <h3>Тест завершён!</h3>
+                        <div class="result-score" id="final-score">85</div>
+                        <p id="result-text"></p>
+                        <button class="btn" onclick="restartQuiz()">Пройти ещё раз</button>
+                        <button class="btn btn-secondary" onclick="showSection('home')" style="margin-top:8px;">На главную</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PROFILE SECTION -->
+            <div id="profile" class="section">
+                <div class="profile-header">
+                    <div class="avatar">👨‍🎓</div>
+                    <h3 id="user-name">Студент</h3>
+                    <p id="user-level">Уровень: Продвинутый • 124 XP</p>
+                </div>
+                
+                <div style="background:white; border-radius:16px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                    <h4 style="margin-top:0;">Достижения</h4>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <div style="background:#fef3c7; padding:8px 14px; border-radius:9999px; font-size:13px;">🔥 12 дней подряд</div>
+                        <div style="background:#dcfce7; padding:8px 14px; border-radius:9999px; font-size:13px;">🏆 50 тестов</div>
+                        <div style="background:#dbeafe; padding:8px 14px; border-radius:9999px; font-size:13px;">📚 8 предметов</div>
+                    </div>
+                    
+                    <div style="margin-top:24px;">
+                        <h4>Статистика</h4>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                            <div>Всего уроков: <strong>47</strong></div>
+                            <div>Средний балл: <strong>87%</strong></div>
+                            <div>Время обучения: <strong>38 ч</strong></div>
+                            <div>Рейтинг: <strong>Топ-12%</strong></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="contactTutor()" style="margin-top:20px;">Связаться с репетитором</button>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- Subject Modal -->
+    <div id="subject-modal" class="modal">
+        <div class="modal-content">
+            <div onclick="closeModal()" class="back-btn">← Назад</div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Telegram WebApp
+        let tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            
+            // Get user data
+            const user = tg.initDataUnsafe.user;
+            if (user) {
+                document.getElementById('user-name').innerText = user.first_name || 'Студент';
+                if (user.username) {
+                    document.getElementById('user-level').innerText = `@${user.username} • Уровень: Продвинутый`;
+                }
+            }
+            
+            // Set theme
+            if (tg.themeParams.bg_color) {
+                document.documentElement.style.setProperty('--tg-theme-bg-color', tg.themeParams.bg_color);
+            }
+        }
+        
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById(section).classList.add('active');
+            
+            // Highlight nav button
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => {
+                if (btn.textContent.toLowerCase().includes(section === 'home' ? 'главная' : 
+                    section === 'subjects' ? 'предметы' : 
+                    section === 'quiz' ? 'тест' : 'профиль')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+        
+        // Subject modal
+        const subjectsData = {
+            math: {
+                title: "📐 Математика",
+                icon: "📐",
+                description: "Алгебра, геометрия, задачи ЕГЭ/ОГЭ",
+                lessons: [
+                    { title: "Квадратные уравнения", content: "Решение квадратных уравнений через дискриминант. Пример: x² - 5x + 6 = 0 → (x-2)(x-3)=0" },
+                    { title: "Геометрия: Площади", content: "Формулы площади треугольника, круга, трапеции. S = (a+b)/2 * h для трапеции." }
+                ]
+            },
+            english: {
+                title: "🇬🇧 Английский язык",
+                icon: "🇬🇧",
+                description: "Грамматика, лексика, разговорный",
+                lessons: [
+                    { title: "Present Perfect", content: "Используется для действий, которые начались в прошлом и имеют связь с настоящим. Пример: I have lived here for 5 years." },
+                    { title: "Phrasal Verbs", content: "give up, look after, turn on — изучай в контексте!" }
+                ]
+            },
+            physics: {
+                title: "⚛️ Физика",
+                icon: "⚛️",
+                description: "Механика, электричество",
+                lessons: [
+                    { title: "Законы Ньютона", content: "1-й: Инерция. 2-й: F=ma. 3-й: Действие = противодействие." },
+                    { title: "Электричество", content: "Закон Ома: U = I × R. Мощность P = U × I." }
+                ]
+            },
+            programming: {
+                title: "💻 Программирование",
+                icon: "💻",
+                description: "Python, основы алгоритмов",
+                lessons: [
+                    { title: "Переменные и типы", content: "int, str, float, bool. Пример: name = 'Иван'; age = 25" },
+                    { title: "Циклы", content: "for i in range(5): print(i) — выведет 0 1 2 3 4" }
+                ]
+            }
+        };
+        
+        function openSubject(subjectKey) {
+            const data = subjectsData[subjectKey];
+            const modal = document.getElementById('subject-modal');
+            const body = document.getElementById('modal-body');
+            
+            let html = `
+                <h2>${data.icon} ${data.title}</h2>
+                <p style="color:#6b7280;">${data.description}</p>
+                
+                <h4 style="margin-top:24px;">Доступные уроки:</h4>
+            `;
+            
+            data.lessons.forEach((lesson, index) => {
+                html += `
+                    <div style="background:#f8fafc; padding:16px; border-radius:12px; margin-bottom:12px;">
+                        <h4 style="margin:0 0 8px;">${lesson.title}</h4>
+                        <p style="margin:0; font-size:14px; line-height:1.6;">${lesson.content}</p>
+                        <button class="btn" style="margin-top:12px; padding:10px 20px; font-size:14px;" onclick="startLesson('${subjectKey}', ${index})">Начать урок</button>
+                    </div>
+                `;
+            });
+            
+            html += `<button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>`;
+            
+            body.innerHTML = html;
+            modal.style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('subject-modal').style.display = 'none';
+        }
+        
+        function startLesson(subjectKey, lessonIndex) {
+            closeModal();
+            const data = subjectsData[subjectKey];
+            const lesson = data.lessons[lessonIndex];
+            
+            const modal = document.getElementById('subject-modal');
+            const body = document.getElementById('modal-body');
+            
+            body.innerHTML = `
+                <div class="back-btn" onclick="closeModal()">← Назад к предметам</div>
+                <h2>${data.icon} ${lesson.title}</h2>
+                <div class="lesson-content">
+                    <p>${lesson.content}</p>
+                    <div style="margin-top:24px; padding:16px; background:#f0f7ff; border-radius:12px;">
+                        <strong>💡 Пример для практики:</strong><br>
+                        Попробуй решить задачу самостоятельно!
+                    </div>
+                </div>
+                <button class="btn" onclick="completeLesson('${subjectKey}', ${lessonIndex})">Отметить как пройденный ✓</button>
+                <button class="btn btn-secondary" onclick="closeModal()" style="margin-top:8px;">Закрыть</button>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+        
+        function completeLesson(subjectKey, lessonIndex) {
+            if (tg) {
+                tg.showAlert('Отлично! Урок засчитан. +15 XP');
+            } else {
+                alert('Отлично! Урок засчитан. +15 XP');
+            }
+            closeModal();
+            // In real app: send data to backend
+        }
+        
+        // Quiz functionality
+        let currentQuiz = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        
+        const quizzes = {
+            math: [
+                { q: "Решите уравнение: x² - 5x + 6 = 0", options: ["x=2 и x=3", "x=1 и x=6", "x=-2 и x=-3", "x=5"], correct: 0 },
+                { q: "Чему равен sin(90°)?", options: ["0", "1", "0.5", "-1"], correct: 1 },
+                { q: "Площадь прямоугольника 8×5 равна:", options: ["13", "40", "26", "3"], correct: 1 }
+            ],
+            english: [
+                { q: "Перевод слова 'beautiful':", options: ["красивый", "умный", "быстрый", "сильный"], correct: 0 },
+                { q: "I ___ to school every day.", options: ["go", "goes", "going", "gone"], correct: 0 },
+                { q: "What is the opposite of 'big'?", options: ["large", "small", "huge", "tall"], correct: 1 }
+            ]
+        };
+        
+        function startQuiz(type) {
+            currentQuiz = quizzes[type] || quizzes.math;
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOption = null;
+            
+            document.getElementById('quiz-start').style.display = 'none';
+            document.getElementById('quiz-game').style.display = 'block';
+            document.getElementById('quiz-result').style.display = 'none';
+            
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            const q = currentQuiz[currentQuestionIndex];
+            document.getElementById('question-number').innerText = `Вопрос ${currentQuestionIndex + 1}/${currentQuiz.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('quiz-score').innerText = `${score}/${currentQuestionIndex}`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerText = option;
+                div.onclick = () => selectOption(div, index);
+                container.appendChild(div);
+            });
+            
+            document.getElementById('next-btn').style.display = 'none';
+        }
+        
+        function selectOption(element, index) {
+            // Deselect all
+            document.querySelectorAll('#options-container .option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedOption = index;
+            
+            // Show next button
+            document.getElementById('next-btn').style.display = 'block';
+        }
+        
+        function nextQuestion() {
+            const q = currentQuiz[currentQuestionIndex];
+            
+            // Check answer
+            const options = document.querySelectorAll('#options-container .option');
+            
+            if (selectedOption === q.correct) {
+                score++;
+                options[selectedOption].classList.add('correct');
+            } else {
+                options[selectedOption].classList.add('wrong');
+                if (options[q.correct]) options[q.correct].classList.add('correct');
+            }
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < currentQuiz.length) {
+                    showQuestion();
+                    selectedOption = null;
+                } else {
+                    showResult();
+                }
+            }, 1200);
+        }
+        
+        function showResult() {
+            document.getElementById('quiz-game').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'block';
+            
+            const percent = Math.round((score / currentQuiz.length) * 100);
+            document.getElementById('final-score').innerText = percent + '%';
+            
+            let text = '';
+            if (percent >= 90) text = 'Отлично! Ты настоящий эксперт! 🌟';
+            else if (percent >= 70) text = 'Хороший результат! Продолжай в том же духе!';
+            else if (percent >= 50) text = 'Неплохо, но есть над чем поработать.';
+            else text = 'Начало положено! Давай повторим материал.';
+            
+            document.getElementById('result-text').innerText = text;
+            
+            if (tg) {
+                tg.sendData(JSON.stringify({
+                    action: 'quiz_completed',
+                    score: percent,
+                    subject: currentQuiz.length > 3 ? 'math' : 'english'
+                }));
+            }
+        }
+        
+        function restartQuiz() {
+            document.getElementById('quiz-result').style.display = 'none';
+            document.getElementById('quiz-start').style.display = 'block';
+        }
+        
+        function startQuickLesson() {
+            showSection('subjects');
+            if (tg) tg.HapticFeedback.impactOccurred('light');
+        }
+        
+        function contactTutor() {
+            if (tg) {
+                tg.showConfirm('Хочешь связаться с репетитором?', (confirmed) => {
+                    if (confirmed) {
+                        tg.sendData(JSON.stringify({action: 'contact_tutor'}));
+                        tg.close();
+                    }
+                });
+            } else {
+                alert('В реальном приложении здесь откроется чат с репетитором.');
+            }
+        }
+        
+        // Keyboard support for Telegram
+        if (tg) {
+            tg.onEvent('themeChanged', () => {
+                // Handle theme changes if needed
+            });
+        }
+        
+        // Demo: Auto show home
+        console.log('%c[BestTutor Mini App] Loaded successfully', 'color:#2481cc');
+    </script>
+</body>
+</html>
